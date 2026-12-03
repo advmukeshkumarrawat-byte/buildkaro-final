@@ -205,7 +205,7 @@ export default function NetlifyTab() {
       </motion.div>
 
       <p className="text-sm text-bolt-elements-textSecondary">
-        Connect your Netlify account to deploy and manage your sites directly from bolt.diy
+        Connect your Netlify account to deploy and manage your sites directly from BUILD KARO
       </p>
 
       {/* Connection Card */}
