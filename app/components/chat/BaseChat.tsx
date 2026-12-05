@@ -1,4 +1,5 @@
 import { CreditGuard } from "~/components/auth/CreditGuard.client";
+import { CreditGuard } from "~/components/auth/CreditGuard.client";
 import { useStore } from '@nanostores/react';
 import * as Tooltip from '@radix-ui/react-tooltip';
 import type { UIMessage } from 'ai';
