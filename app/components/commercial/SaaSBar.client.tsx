@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
-const SUPA_URL = (import.meta.env.VITE_SUPABASE_URL || '').replace(/\/$/, '');
-const SUPA_KEY = import.meta.env.VITE_SUPABASE_ANON_KEY || '';
+const SUPA_URL = 'https://supabase.co';
+const SUPA_KEY = 'sb_publishable_-buzzE2VfFdBxCP1fSPP_A_lMy3zfqD';
 
 export function SaaSBar() {
   const [session, setSession] = useState<any>(null);
@@ -106,7 +106,7 @@ export function SaaSBar() {
     if (!order.id) { alert('ऑर्डर एरर: ' + (order.error || 'Razorpay Key जांचें')); return; }
 
     const rzp = new (window as any).Razorpay({
-      key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+      key: 'rzp_test_U7qgWioD3p9wIL',
       amount: order.amount,
       currency: 'INR',
       name: 'BUILD KARO AI',
