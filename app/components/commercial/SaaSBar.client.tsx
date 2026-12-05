@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 
 const SUPA_URL = 'https://supabase.co';
 const SUPA_KEY = 'sb_publishable_-buzzE2VfFdBxCP1fSPP_A_lMy3zfqD';
+const RZP_KEY = 'rzp_test_U7qgWioD3p9wIL';
 
 export function SaaSBar() {
   const [session, setSession] = useState<any>(null);
@@ -14,7 +15,7 @@ export function SaaSBar() {
   const [loading, setLoading] = useState(false);
 
   const loadCredits = async (s: any) => {
-    if (!SUPA_URL || !SUPA_KEY || !s?.user?.id) return;
+    if (!s?.user?.id) return;
     try {
       const r = await fetch(`${SUPA_URL}/rest/v1/user_credits?user_id=eq.${s.user.id}&select=credits`, {
         headers: { apikey: SUPA_KEY, Authorization: `Bearer ${s.token}` },
@@ -61,7 +62,6 @@ export function SaaSBar() {
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!SUPA_URL || !SUPA_KEY) { setMsg('Supabase Keys सेट नहीं हैं'); return; }
     setLoading(true); setMsg('');
     const ep = isSignUp ? 'signup' : 'token?grant_type=password';
     const r = await fetch(`${SUPA_URL}/auth/v1/${ep}`, {
@@ -106,7 +106,7 @@ export function SaaSBar() {
     if (!order.id) { alert('ऑर्डर एरर: ' + (order.error || 'Razorpay Key जांचें')); return; }
 
     const rzp = new (window as any).Razorpay({
-      key: 'rzp_test_U7qgWioD3p9wIL',
+      key: RZP_KEY,
       amount: order.amount,
       currency: 'INR',
       name: 'BUILD KARO AI',
