@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '~/lib/supabase/client';
+import { getSupabase } from '~/lib/supabase/client';
 
 export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [email, setEmail] = useState('');
@@ -12,6 +12,9 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
+    const supabase = getSupabase();
+    if (!supabase) return;
+
     setLoading(true);
     setMessage('');
 

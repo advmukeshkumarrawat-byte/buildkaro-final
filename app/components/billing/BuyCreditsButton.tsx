@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { supabase } from '~/lib/supabase/client';
+import { getSupabase } from '~/lib/supabase/client';
 
 export function BuyCreditsButton({ user, onSuccess }: { user: any; onSuccess: () => void }) {
   const [loading, setLoading] = useState(false);
@@ -55,10 +55,13 @@ export function BuyCreditsButton({ user, onSuccess }: { user: any; onSuccess: ()
       prefill: { email: user.email },
       theme: { color: '#2563eb' },
       handler: async function () {
-        await supabase.rpc('add_user_credits', {
-          target_user_id: user.id,
-          add_amount: 50,
-        });
+        const supabase = getSupabase();
+        if (supabase) {
+          await supabase.rpc('add_user_credits', {
+            target_user_id: user.id,
+            add_amount: 50,
+          });
+        }
         alert('पेमेंट सफल! आपके अकाउंट में 50 क्रेडिट्स जोड़ दिए गए हैं।');
         onSuccess();
       },

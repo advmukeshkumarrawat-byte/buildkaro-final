@@ -5,7 +5,7 @@ import { chatStore } from '~/lib/stores/chat';
 import { classNames } from '~/utils/classNames';
 import { HeaderActionButtons } from './HeaderActionButtons.client';
 import { ChatDescription } from '~/lib/persistence/ChatDescription.client';
-import { supabase } from '~/lib/supabase/client';
+import { getSupabase } from '~/lib/supabase/client';
 import { AuthModal } from '~/components/auth/AuthModal';
 import { BuyCreditsButton } from '~/components/billing/BuyCreditsButton';
 
@@ -16,18 +16,23 @@ export function Header() {
   const [authOpen, setAuthOpen] = useState(false);
 
   const fetchCredits = (userId: string) => {
+    const supabase = getSupabase();
+    if (!supabase) return;
     supabase
       .from('user_credits')
       .select('credits')
       .eq('user_id', userId)
       .single()
-      .then(({ data }) => {
+      .then(({ data }: any) => {
         if (data) setCredits(data.credits);
       });
   };
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
+    const supabase = getSupabase();
+    if (!supabase) return;
+
+    supabase.auth.getUser().then(({ data }: any) => {
       if (data?.user) {
         setUser(data.user);
         fetchCredits(data.user.id);
@@ -35,7 +40,7 @@ export function Header() {
     });
 
     const interval = setInterval(() => {
-      supabase.auth.getUser().then(({ data }) => {
+      supabase.auth.getUser().then(({ data }: any) => {
         if (data?.user) fetchCredits(data.user.id);
       });
     }, 10000);
@@ -44,7 +49,8 @@ export function Header() {
   }, []);
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    const supabase = getSupabase();
+    if (supabase) await supabase.auth.signOut();
     window.location.reload();
   };
 
@@ -98,6 +104,7 @@ export function Header() {
           )}
         </div>
       </header>
+
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} />
     </>
   );
