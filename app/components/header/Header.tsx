@@ -35,7 +35,7 @@ export function Header() {
             {() => <HeaderActionButtons chatStarted={chat.started} />}
           </ClientOnly>
         )}
-        <ClientOnly>{() => <CommercialControls />}</ClientOnly>
+        
       </div>
     </header>
   );
