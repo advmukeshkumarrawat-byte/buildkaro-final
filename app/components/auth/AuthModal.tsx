@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { getSupabase } from '~/lib/supabase/client';
+import { supaAuth } from '~/lib/supabase/client';
 
 export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
   const [email, setEmail] = useState('');
@@ -12,25 +12,22 @@ export function AuthModal({ isOpen, onClose }: { isOpen: boolean; onClose: () =>
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
-    const supabase = getSupabase();
-    if (!supabase) return;
-
     setLoading(true);
     setMessage('');
 
-    const { error } = isSignUp
-      ? await supabase.auth.signUp({ email, password })
-      : await supabase.auth.signInWithPassword({ email, password });
+    const endpoint = isSignUp ? 'signup' : 'token?grant_type=password';
+    const { data, error } = await supaAuth(endpoint, { email, password });
 
     setLoading(false);
     if (error) {
       setMessage(error.message);
+    } else if (data?.access_token && data?.user) {
+      localStorage.setItem('bk_session', JSON.stringify({ token: data.access_token, user: data.user }));
+      onClose();
+      window.location.reload();
     } else {
-      setMessage(isSignUp ? 'अकाउंट बन गया! अब Login करें।' : 'लॉगिन सफल!');
-      if (!isSignUp) {
-        onClose();
-        window.location.reload();
-      }
+      setMessage('अकाउंट बन गया! अब Login करें।');
+      setIsSignUp(false);
     }
   };
 

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { getSupabase } from '~/lib/supabase/client';
+import { supaRpc } from '~/lib/supabase/client';
 
-export function BuyCreditsButton({ user, onSuccess }: { user: any; onSuccess: () => void }) {
+export function BuyCreditsButton({ user, token, onSuccess }: { user: any; token: string; onSuccess: () => void }) {
   const [loading, setLoading] = useState(false);
 
   const loadRazorpay = () => {
@@ -19,11 +19,6 @@ export function BuyCreditsButton({ user, onSuccess }: { user: any; onSuccess: ()
   };
 
   const handlePayment = async () => {
-    if (!user) {
-      alert('क्रेडिट खरीदने के लिए पहले Login करें!');
-      return;
-    }
-
     setLoading(true);
     const loaded = await loadRazorpay();
     if (!loaded) {
@@ -55,13 +50,7 @@ export function BuyCreditsButton({ user, onSuccess }: { user: any; onSuccess: ()
       prefill: { email: user.email },
       theme: { color: '#2563eb' },
       handler: async function () {
-        const supabase = getSupabase();
-        if (supabase) {
-          await supabase.rpc('add_user_credits', {
-            target_user_id: user.id,
-            add_amount: 50,
-          });
-        }
+        await supaRpc('add_user_credits', { target_user_id: user.id, add_amount: 50 }, token);
         alert('पेमेंट सफल! आपके अकाउंट में 50 क्रेडिट्स जोड़ दिए गए हैं।');
         onSuccess();
       },

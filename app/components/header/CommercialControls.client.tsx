@@ -1,60 +1,44 @@
 import { useEffect, useState } from 'react';
-import { getSupabase } from '~/lib/supabase/client';
+import { supaGetCredits } from '~/lib/supabase/client';
 import { AuthModal } from '~/components/auth/AuthModal';
 import { BuyCreditsButton } from '~/components/billing/BuyCreditsButton';
 
 export function CommercialControls() {
-  const [user, setUser] = useState<any>(null);
+  const [session, setSession] = useState<any>(null);
   const [credits, setCredits] = useState<number | null>(null);
   const [authOpen, setAuthOpen] = useState(false);
 
-  const fetchCredits = (userId: string) => {
-    const supabase = getSupabase();
-    if (!supabase) return;
-    supabase
-      .from('user_credits')
-      .select('credits')
-      .eq('user_id', userId)
-      .single()
-      .then(({ data }: any) => {
-        if (data) setCredits(data.credits);
-      });
+  const refreshCredits = (s: any) => {
+    if (!s?.user?.id || !s?.token) return;
+    supaGetCredits(s.user.id, s.token).then((c) => {
+      if (c !== null) setCredits(c);
+    });
   };
 
   useEffect(() => {
-    const supabase = getSupabase();
-    if (!supabase) return;
-
-    supabase.auth.getUser().then(({ data }: any) => {
-      if (data?.user) {
-        setUser(data.user);
-        fetchCredits(data.user.id);
+    try {
+      const raw = localStorage.getItem('bk_session');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        setSession(parsed);
+        refreshCredits(parsed);
       }
-    });
-
-    const interval = setInterval(() => {
-      supabase.auth.getUser().then(({ data }: any) => {
-        if (data?.user) fetchCredits(data.user.id);
-      });
-    }, 10000);
-
-    return () => clearInterval(interval);
+    } catch {}
   }, []);
 
-  const handleLogout = async () => {
-    const supabase = getSupabase();
-    if (supabase) await supabase.auth.signOut();
+  const handleLogout = () => {
+    localStorage.removeItem('bk_session');
     window.location.reload();
   };
 
   return (
     <>
-      {user ? (
+      {session?.user ? (
         <div className="flex items-center gap-2">
           <span className="rounded-full bg-emerald-600/20 border border-emerald-500 px-3 py-1 text-xs font-semibold text-emerald-300">
             Credits: {credits ?? 5}
           </span>
-          <BuyCreditsButton user={user} onSuccess={() => fetchCredits(user.id)} />
+          <BuyCreditsButton user={session.user} token={session.token} onSuccess={() => refreshCredits(session)} />
           <button
             onClick={handleLogout}
             className="rounded-lg bg-gray-800 hover:bg-gray-700 px-3 py-1.5 text-xs text-white border border-gray-600"

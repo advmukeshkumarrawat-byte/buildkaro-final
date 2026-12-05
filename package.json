@@ -111,7 +111,6 @@
     "@radix-ui/react-tooltip": "^1.4.1",
     "@react-router/cloudflare": "^8.5.1",
     "@react-router/node": "^8.5.1",
-    "@supabase/supabase-js": "^2.120.0",
     "@uiw/codemirror-theme-vscode": "^4.25.12",
     "@unocss/reset": "^66.13.0",
     "@webcontainer/api": "1.6.5-internal.2",
