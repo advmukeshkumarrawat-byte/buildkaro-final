@@ -4,7 +4,7 @@ import { chatStore } from '~/lib/stores/chat';
 import { classNames } from '~/utils/classNames';
 import { HeaderActionButtons } from './HeaderActionButtons.client';
 import { ChatDescription } from '~/lib/persistence/ChatDescription.client';
-import { CommercialControls } from './CommercialControls.client';
+import { SaaSBar } from '~/components/commercial/SaaSBar.client';
 
 export function Header() {
   const chat = useStore(chatStore);
@@ -35,7 +35,7 @@ export function Header() {
             {() => <HeaderActionButtons chatStarted={chat.started} />}
           </ClientOnly>
         )}
-        
+        <ClientOnly>{() => <SaaSBar />}</ClientOnly>
       </div>
     </header>
   );
